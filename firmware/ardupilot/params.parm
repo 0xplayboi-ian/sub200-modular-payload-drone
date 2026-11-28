@@ -1,0 +1,27 @@
+# =============================================================================
+# ArduPilot ArduCopter 4.5+ parameters — Sub-$200 Modular Payload Drone
+# Flash target: SpeedyBeeF405Mini
+# Load via Mission Planner / QGroundControl parameter list.
+# =============================================================================
+
+# Pod actuator pass-through:
+#   SERVO5 (S5 pad, PWM_CH1) = AUX2 (RC channel 6): Pod A drop / Pod B winch
+#   SERVO6 (S6 pad, PWM_CH2) = AUX3 (RC channel 7): Pod B electromagnet
+SERVO5_FUNCTION = 56
+SERVO6_FUNCTION = 57
+
+# SERVO5 endpoints (winch / drop pin: 1000-2000us, neutral 1500us)
+SERVO5_MIN = 1000
+SERVO5_TRIM = 1500
+SERVO5_MAX = 2000
+
+# SERVO6 endpoints (electromagnet switch: 1000us OFF, 2000us ON)
+SERVO6_MIN = 1000
+SERVO6_TRIM = 1000
+SERVO6_MAX = 2000
+
+# =============================================================================
+# Autonomous waypoint actions (add in a mission plan):
+#   DO_SET_SERVO  Servo No: 5, PWM: 2000  -> Pod A drop after target waypoint
+#   DO_SET_SERVO  Servo No: 6, PWM: 1000  -> Pod B magnet release after waypoint
+# =============================================================================

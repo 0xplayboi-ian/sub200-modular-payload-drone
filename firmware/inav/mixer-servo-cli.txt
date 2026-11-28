@@ -1,0 +1,26 @@
+# =============================================================================
+# INAV 7.x / 8.x CLI — Pod Actuator Output Mapping
+# Target: SPEEDYBEEF405MINI
+# Maps AUX2 (Channel 6) and AUX3 (Channel 7) to Servo Outputs 1 and 2
+# (Servo 1 = S5 pad = PWM_CH1, Servo 2 = S6 pad = PWM_CH2 on the belly rail)
+#
+# Module A behavior (Pod A, Drop Pod):
+#   AUX2 Low/Mid (1000/1500us) = lock pin closed | AUX2 High (2000us) = drop
+# Module B behavior (Pod B, Winch + Magnet):
+#   AUX2 Low = reel UP | Mid = STOP | High = reel DOWN
+#   AUX3 Low (1000us) = electromagnet OFF | High (2000us) = electromagnet ON
+#
+# Ports tab (set in Configurator UI):
+#   UART1 = GPS 115200 | UART2 = Serial RX (CRSF for ExpressLRS) | UART4 = MSP
+# =============================================================================
+
+smix reset
+smix 0 0 5 100 0 -1
+smix 1 1 6 100 0 -1
+
+# Servo endpoints: 1000us to 2000us, neutral 1500us
+servo 0 1000 2000 1500 100
+servo 1 1000 2000 1500 100
+
+# Verify in Outputs tab: Servo 1 -> S5, Servo 2 -> S6
+save

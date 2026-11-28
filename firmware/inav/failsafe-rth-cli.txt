@@ -1,0 +1,40 @@
+# =============================================================================
+# INAV 7.x / 8.x CLI — Battery Failsafe & Automated RTH
+# 4S 1100mAh LiHV pack. Paste into the INAV CLI tab, then type: save
+# =============================================================================
+
+# --- Battery voltage & capacity thresholds (4S pack) ---
+set bat_cells = 4
+set vbat_min_cell_voltage = 330
+set vbat_warning_cell_voltage = 355
+set vbat_max_cell_voltage = 435
+set battery_capacity = 1100
+set battery_capacity_warning = 300
+set battery_capacity_critical = 150
+
+# --- RTH & failsafe behavior ---
+set failsafe_procedure = RTH
+set nav_rth_altitude = 3000
+set nav_rth_climb_first = ON
+set nav_rth_allow_landing = ALWAYS
+set nav_rth_home_altitude = 0
+set nav_fw_land_approach_length = 0
+
+# --- Logic Condition 0: cell voltage < 3.55V sustained for 3 seconds ---
+# (3s debounce avoids false RTH triggers from brief throttle-punch sag)
+logic 0 1 -1 10 2 355 0 0 3000
+
+# --- Global Function 0: when Logic Condition 0 is TRUE, override to NAV RTH ---
+gvar 0 0 0 0
+gf 0 1 0 12 0 0 0
+
+save
+
+# =============================================================================
+# HIGH-ALTITUDE ADJUSTMENT (~7,500 ft elevation, e.g. Alamosa, CO)
+# Air density is 20-25% lower than sea level; hover throttle rises 12-15%.
+# After a test hover at altitude, apply:
+#   set vbat_warning_cell_voltage = 362
+#   set nav_mc_hover_thr = 1570        # tune 1550-1600 to your test hover
+#   save
+# =============================================================================
