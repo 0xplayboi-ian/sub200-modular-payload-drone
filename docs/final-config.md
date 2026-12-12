@@ -9,10 +9,19 @@ This sheet records the configuration choices for the first build and the problem
 | Decision | Choice | Why |
 | :--- | :--- | :--- |
 | Firmware | **INAV 8.x** | The board's flash is too small for the full ArduPilot feature set, and only INAV can use both spare pads as servo outputs (see §2.1). |
-| Build order | **Drone + Pod A (drop) first**, Pod B (winch + magnet) second | Pod A uses one channel and can be fired from an INAV waypoint. Pod B is the harder build and should wait until the drone flies well. |
+| Build order | **Drone + Pod P (passive carry pod) first**, then Pod A (drop), then Pod B (winch + magnet) | ian's choice (Dec 12): the first module just holds the payload; it is loaded and unloaded by hand with the drone disarmed. No servo, no wiring, no firmware changes, so the drone can fly payloads before the CC/LED pad test is done. |
 | Battery | GNB 1100 mAh 4S LiHV XT30 (88 g confirmed by the seller) | Keeps the weight in the guide's math. |
 | Landing gear | 75 mm printed legs (unchanged) | |
-| Pod power | **Add a separate 5 V 3 A BEC for the belly connector** (about $5) | A stalled MG90S or FS90R can pull over 1 A. Keeping it off the flight controller's 5 V rail avoids brownouts and servo noise near the gyro and GPS. |
+| Pod power | **Add a separate 5 V 3 A BEC for the belly connector** (about $5; can wait until Pod A, since Pod P has no electronics) | A stalled MG90S or FS90R can pull over 1 A. Keeping it off the flight controller's 5 V rail avoids brownouts and servo noise near the gyro and GPS. |
+
+## 1a. Pod P — passive carry pod (first module)
+
+- **What it is:** a male dovetail plate with a payload cradle (for example, a printed half-tube saddle with two velcro or silicone straps, or a snap-in clip). The payload goes on and comes off by hand, **disarmed, battery unplugged**.
+- **Electronics:** none. The 4-pin belly connector stays unplugged and unused.
+- **Weight:** aim for 8–12 g (PETG), well under Pod A's 18 g.
+- **Retention:** two independent holds (dovetail stop + strap, or strap + clip) so one failure can't drop the payload. Add a preflight tug test.
+- **Balance:** the payload's centre must sit under the centre of gravity; trim with battery position as in the guide.
+- **Firmware:** nothing pod-specific. The INAV mixer and RTH files still apply for later pods.
 
 ## 2. Problems found and fixed
 
@@ -22,7 +31,7 @@ The SpeedyBee F405 Mini has four motor outputs plus an LED pad and a camera-cont
 - Pin 3 (PWM_CH1) → CC pad (Servo 1)
 - Pin 4 (PWM_CH2) → LED pad (Servo 2)
 
-**Bench test before building pods:** confirm both pads move a servo with props off. **Fallback if the LED pad will not work:** swap the EP2 receiver for a RadioMaster ER4 ELRS PWM receiver ($14.99, 3 g). It sends CRSF to the flight controller and gives spare PWM pins, so AUX3 can drive the magnet switch directly. The cost goes up by about $1.50, but the magnet can then only be switched from the radio, not from a mission.
+**Bench test before building Pod A or B:** confirm both pads move a servo with props off. **Fallback if the LED pad will not work:** swap the EP2 receiver for a RadioMaster ER4 ELRS PWM receiver ($14.99, 3 g). It sends CRSF to the flight controller and gives spare PWM pins, so AUX3 can drive the magnet switch directly. The cost goes up by about $1.50, but the magnet can then only be switched from the radio, not from a mission.
 
 ArduPilot on this board exposes only five outputs (M1 to M4, plus M5 on the LED pad), so `SERVO6` does not exist there. Pod B on ArduPilot needs the ER4 fallback.
 
