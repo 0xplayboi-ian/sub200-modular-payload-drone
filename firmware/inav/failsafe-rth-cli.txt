@@ -14,27 +14,41 @@ set battery_capacity_critical = 150
 
 # --- RTH & failsafe behavior ---
 set failsafe_procedure = RTH
+set failsafe_min_distance = 5000
+set failsafe_min_distance_procedure = LAND
+set nav_rth_alt_mode = AT_LEAST
 set nav_rth_altitude = 3000
 set nav_rth_climb_first = ON
 set nav_rth_allow_landing = ALWAYS
 set nav_rth_home_altitude = 0
-set nav_fw_land_approach_length = 0
 
-# --- Logic Condition 0: cell voltage < 3.55V sustained for 3 seconds ---
-# (3s debounce avoids false RTH triggers from brief throttle-punch sag)
-logic 0 1 -1 10 2 355 0 0 3000
-
-# --- Global Function 0: when Logic Condition 0 is TRUE, override to NAV RTH ---
-gvar 0 0 0 0
-gf 0 1 0 12 0 0 0
+# --- Low-battery auto-RTH (INAV Programming Framework) ---
+# INAV has no `gf` (global function) command. Low-battery RTH works by
+# overriding a spare RC channel that has NAV RTH assigned in the Modes tab.
+# REQUIRED in Modes tab: NAV RTH on CH8 (AUX4), range 1700-2100.
+#
+# logic <id> <enabled> <activator> <op> <A type> <A value> <B type> <B value> <flags>
+# LC0: average cell voltage (flight param 5, centivolts) < 3.55 V  (op 3 = lower than)
+logic 0 1 -1 3 2 5 0 355 0
+# LC1: LC0 has been true for 3000 ms (op 48 = delay) — ignores throttle-punch sag
+logic 1 1 -1 48 4 0 0 3000 0
+# LC2: latch once triggered so RTH does not cancel when voltage recovers (op 13 = sticky)
+logic 2 1 -1 13 4 1 0 0 0
+# LC3: while LC2 is true, override RC channel 8 to 2000 us (op 38) -> NAV RTH
+logic 3 1 2 38 0 8 0 2000 0
 
 save
 
+# BENCH-VERIFY (props off, GPS fix): in the Programming tab, set a test
+# threshold above your pack voltage (e.g. 420), confirm CH8 jumps to 2000 and
+# NAV RTH lights in the Modes tab, then restore 355.
+
 # =============================================================================
-# HIGH-ALTITUDE ADJUSTMENT (~7,500 ft elevation, e.g. Alamosa, CO)
-# Air density is 20-25% lower than sea level; hover throttle rises 12-15%.
+# HIGH-ALTITUDE ADJUSTMENT (~7,500 ft elevation, Alamosa, CO)
+# Air density is ~20% lower than sea level; hover throttle rises 12-15%.
 # After a test hover at altitude, apply:
 #   set vbat_warning_cell_voltage = 362
+#   logic 0 1 -1 3 2 5 0 362 0
 #   set nav_mc_hover_thr = 1570        # tune 1550-1600 to your test hover
 #   save
 # =============================================================================

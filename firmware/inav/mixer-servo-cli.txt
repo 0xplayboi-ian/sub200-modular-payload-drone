@@ -1,26 +1,40 @@
 # =============================================================================
 # INAV 7.x / 8.x CLI — Pod Actuator Output Mapping
 # Target: SPEEDYBEEF405MINI
-# Maps AUX2 (Channel 6) and AUX3 (Channel 7) to Servo Outputs 1 and 2
-# (Servo 1 = S5 pad = PWM_CH1, Servo 2 = S6 pad = PWM_CH2 on the belly rail)
 #
-# Module A behavior (Pod A, Drop Pod):
-#   AUX2 Low/Mid (1000/1500us) = lock pin closed | AUX2 High (2000us) = drop
-# Module B behavior (Pod B, Winch + Magnet):
-#   AUX2 Low = reel UP | Mid = STOP | High = reel DOWN
-#   AUX3 Low (1000us) = electromagnet OFF | High (2000us) = electromagnet ON
+# The F405 Mini has only 4 motor outputs (S1-S4 on the ESC plug) plus two
+# timer-capable pads that can drive servos: the CAM_CTRL pad ("CC", TIM12)
+# and the LED pad (TIM1). There are NO S5/S6 pads on this board.
+#   Servo 1 -> CAM_CTRL pad -> belly connector pin 3 (PWM_CH1)
+#   Servo 2 -> LED pad      -> belly connector pin 4 (PWM_CH2)
+# BENCH-VERIFY in the Outputs tab (props off) that both pads produce servo
+# pulses before building pods. If the LED pad will not output a servo signal,
+# use the ER4 receiver fallback in docs/final-config.md.
 #
-# Ports tab (set in Configurator UI):
-#   UART1 = GPS 115200 | UART2 = Serial RX (CRSF for ExpressLRS) | UART4 = MSP
+# smix input IDs (INAV docs/Mixer.md): 9 = RC channel 6 (AUX2),
+# 10 = RC channel 7 (AUX3). NOTE: inputs 5/6 are RC PITCH / RC YAW, which the
+# original file used by mistake and would have fired the pods from the sticks.
+#
+# Pod A (Drop):  AUX2 Low/Mid = pin locked | AUX2 High = drop
+# Pod B (Winch): AUX2 Low = reel UP | Mid = STOP | High = reel DOWN
+#                AUX3 Low = electromagnet OFF | High = electromagnet ON
+#
+# Ports tab (Configurator UI):
+#   UART1 = GPS 115200 | UART2 = Serial RX (CRSF) | UART4 = MSP (Bluetooth)
 # =============================================================================
 
+# Let the LED pad timer drive servos instead of WS2812 LEDs (INAV 7+).
+# Run `timer_output_mode` with no arguments first to list timer indexes;
+# set the one for TIM1 (LED pad) to SERVOS, e.g.:
+#   timer_output_mode <n> SERVOS
+feature -LED_STRIP
+
 smix reset
-smix 0 0 5 100 0 -1
-smix 1 1 6 100 0 -1
+smix 0 0 9 100 0 -1
+smix 1 1 10 100 0 -1
 
 # Servo endpoints: 1000us to 2000us, neutral 1500us
 servo 0 1000 2000 1500 100
 servo 1 1000 2000 1500 100
 
-# Verify in Outputs tab: Servo 1 -> S5, Servo 2 -> S6
 save

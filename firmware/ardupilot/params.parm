@@ -4,9 +4,13 @@
 # Load via Mission Planner / QGroundControl parameter list.
 # =============================================================================
 
+# NOTE: ArduPilot exposes only 5 outputs on this board (M1-M4 + M5 on the LED
+# pad). SERVO6 has no physical output, so Pod B's magnet needs the ER4
+# receiver fallback in docs/final-config.md. INAV is the recommended firmware.
+#
 # Pod actuator pass-through:
-#   SERVO5 (S5 pad, PWM_CH1) = AUX2 (RC channel 6): Pod A drop / Pod B winch
-#   SERVO6 (S6 pad, PWM_CH2) = AUX3 (RC channel 7): Pod B electromagnet
+#   SERVO5 (LED pad, PWM_CH1) = AUX2 (RC channel 6): Pod A drop / Pod B winch
+#   SERVO6 (no pad on this board, see note) = AUX3 (RC channel 7): Pod B electromagnet
 SERVO5_FUNCTION = 56
 SERVO6_FUNCTION = 57
 

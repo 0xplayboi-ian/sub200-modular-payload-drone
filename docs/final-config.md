@@ -1,0 +1,74 @@
+# Final Configuration Sheet (Step 1: Lock the Configuration)
+
+Status: **draft for review**, December 12, 2026. Operating site: Alamosa, CO (~7,540 ft).
+
+This sheet records the configuration choices for the first build and the problems found while checking that the repository's parts, wiring and firmware files work together. Step 2 (sourcing) uses this sheet as its input.
+
+## 1. Locked choices
+
+| Decision | Choice | Why |
+| :--- | :--- | :--- |
+| Firmware | **INAV 8.x** | The board's flash is too small for the full ArduPilot feature set, and only INAV can use both spare pads as servo outputs (see §2.1). |
+| Build order | **Drone + Pod A (drop) first**, Pod B (winch + magnet) second | Pod A uses one channel and can be fired from an INAV waypoint. Pod B is the harder build and should wait until the drone flies well. |
+| Battery | GNB 1100 mAh 4S LiHV XT30 (88 g confirmed by the seller) | Keeps the weight in the guide's math. |
+| Landing gear | 75 mm printed legs (unchanged) | |
+| Pod power | **Add a separate 5 V 3 A BEC for the belly connector** (about $5) | A stalled MG90S or FS90R can pull over 1 A. Keeping it off the flight controller's 5 V rail avoids brownouts and servo noise near the gyro and GPS. |
+
+## 2. Problems found and fixed
+
+### 2.1 The flight controller has no S5/S6 pads (fixed in docs, needs a bench test)
+The SpeedyBee F405 Mini has four motor outputs plus an LED pad and a camera-control pad. The guide wired the pods to "S5" and "S6", which do not exist. In INAV's board definition, the **CAM_CTRL ("CC") pad** is a general timer output and the **LED pad** can be switched to servo use with `timer_output_mode`.
+
+- Pin 3 (PWM_CH1) → CC pad (Servo 1)
+- Pin 4 (PWM_CH2) → LED pad (Servo 2)
+
+**Bench test before building pods:** confirm both pads move a servo with props off. **Fallback if the LED pad will not work:** swap the EP2 receiver for a RadioMaster ER4 ELRS PWM receiver ($14.99, 3 g). It sends CRSF to the flight controller and gives spare PWM pins, so AUX3 can drive the magnet switch directly. The cost goes up by about $1.50, but the magnet can then only be switched from the radio, not from a mission.
+
+ArduPilot on this board exposes only five outputs (M1 to M4, plus M5 on the LED pad), so `SERVO6` does not exist there. Pod B on ArduPilot needs the ER4 fallback.
+
+### 2.2 Servo mixer read the wrong inputs (fixed)
+`smix 0 0 5 …` and `smix 1 1 6 …` used INAV inputs 5 and 6, which are **RC pitch and RC yaw**, not AUX2 and AUX3. Flying with that file would have dropped the payload whenever you pushed the pitch stick forward. The corrected inputs are **9 (AUX2, channel 6)** and **10 (AUX3, channel 7)**.
+
+### 2.3 Low-battery RTH would not have loaded (fixed)
+- INAV has no `gf` command, and its `gvar` syntax is different, so those lines would have errored.
+- `logic 0 1 -1 10 2 355 …` used operation 10 (NAND) on flight parameter 355, which does not exist. It never measured cell voltage.
+- Rewritten as: cell voltage (flight parameter 5) < 3.55 V → held for 3 s (Delay) → latched (Sticky) → override CH8 to 2000 µs, with **NAV RTH assigned to CH8 in the Modes tab**.
+- Added `failsafe_min_distance = 5000` with `failsafe_min_distance_procedure = LAND`. The guide described "land if signal is lost within 50 m", but the CLI never set it, and INAV's default procedure for that case is DROP (motors off).
+- Added `nav_rth_alt_mode = AT_LEAST`, which the guide described but did not set. Removed `nav_fw_land_approach_length`, a fixed-wing-only setting.
+
+### 2.4 Weight and thrust at Alamosa altitude (informational)
+- The 135 g dry weight leaves out the 75 mm legs, GPS mast, dovetail rail, capacitor, extra BEC and a Remote ID module. Expect another **25–40 g**, for a worst-case loaded weight of **about 400–410 g**.
+- At ~7,540 ft, air density is roughly 80% of sea level, so the guide's 1,050–1,250 g of static thrust becomes **about 840–1,000 g**. That is a thrust-to-weight of about **2.1–2.5 : 1** loaded, which is enough to fly but less than the guide's "> 2.8 : 1".
+- Expect short flights with a 100 g payload. Measure hover time on the first flights before you plan any mission distance.
+
+### 2.5 Pickup accuracy (informational)
+GPS position hold drifts by a metre or more, while the magnet funnel tolerates about ±15 mm. Plan Pod B pickups as **line-of-sight, hand-flown** operations, not autonomous ones.
+
+### 2.6 Compass near the magnet (informational)
+When reeled up, the energized magnet sits a few centimetres under the frame. Keep the GPS/compass mast at the full 45 mm and check the heading in the Setup tab with the magnet ON before the first Pod B flight.
+
+## 3. Not in the BOM yet (goes into Step 2)
+
+| Item | Why | Rough cost |
+| :--- | :--- | :--- |
+| FAA Remote ID broadcast module | Required for any drone over 250 g unless you fly only at a FAA-Recognized Identification Area (FRIA) | $30–60 (to be priced in Step 2) |
+| 5 V 3 A BEC for the pod rail | §1, pod power | ~$5 |
+| JST-XH 4-pin connectors, 28 AWG silicone wire, 1N4007 diodes, 470 µF 35 V capacitor, M2/M3 hardware | Already listed as "leftover budget" | ~$12 |
+| Spare props | They break | ~$3 |
+| Shipping from about 9 merchants | Not counted in the $187.75 | Step 2 will consolidate |
+
+**Realistic total:** about $210–250 with shipping, or more with a Remote ID module. Step 2 will try to bring this down.
+
+## 4. Open questions for ian
+1. Do you already own the **ELRS 2.4 GHz radio, LiPo/LiHV balance charger, soldering iron and 3D printer**?
+2. Will you fly **recreationally** (under the hobby rules, Remote ID or a FRIA) or under **Part 107**? This decides whether you need the Remote Pilot Certificate now, or only later for the BVLOS waiver.
+3. Is it OK to budget for the separate pod BEC and a Remote ID module, even though they push the total past $200?
+
+## Sources
+- INAV servo mixer input IDs: [docs/Mixer.md](https://github.com/iNavFlight/inav/blob/master/docs/Mixer.md)
+- INAV logic conditions and flight parameters: [docs/Programming Framework.md](https://github.com/iNavFlight/inav/blob/master/docs/Programming%20Framework.md)
+- INAV settings reference: [docs/Settings.md](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md)
+- INAV board definition: [target/SPEEDYBEEF405MINI](https://github.com/iNavFlight/inav/tree/master/src/main/target/SPEEDYBEEF405MINI)
+- ArduPilot board page (5 PWM outputs, 5 V 2 A BEC): [ardupilot.org](https://ardupilot.org/copter/docs/common-speedybeef405-mini.html)
+- Battery weight: [Rotor Village](https://rotorvillage.ca/gnb-long-range-1100mah-4s-60c-lipo-xt30-hv-4-35)
+- ER4 receiver: [RadioMaster](https://www.radiomasterrc.com/products/er4-2-4ghz-elrs-pwm-receiver)

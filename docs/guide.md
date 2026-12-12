@@ -4,6 +4,8 @@
 
 ---
 
+> **Corrections (Dec 2026):** the firmware files in `firmware/` and [`final-config.md`](final-config.md) supersede the CLI blocks and S5/S6 pad references in §4–§6 of this guide. The original smix inputs fired the pods from the pitch/yaw sticks, and the original low-battery logic would not load in INAV.
+
 ## 1. System Architecture Overview
 
 * **Airframe Class:** 3-inch True-X carbon fiber micro-quadcopter (142 mm wheelbase).

@@ -6,12 +6,12 @@ One keyed 4-pin connector on the belly dovetail rail serves **both** pods. Swapp
 
 | Pin | Wire Color | Signal | FC Pad (SpeedyBee F405 Mini) | Role |
 | :-- | :--- | :--- | :--- | :--- |
-| 1 | Red | `+5V_BEC` | `5V` (2A BEC rail) | Shared 5V rail for both pods |
-| 2 | Black | `GND` | `GND` | Common ground |
-| 3 | Yellow | `PWM_CH1` | `S5` (or remapped `M5`) | Primary actuator: Pod A drop servo / Pod B winch servo |
-| 4 | White/Blue | `PWM_CH2` | `S6` (or remapped `M6`) | Secondary actuator: NC in Pod A / electromagnet switch in Pod B |
+| 1 | Red | `+5V_POD` | Separate 5V 3A BEC output | Shared 5V rail for both pods (keeps servo stalls off the FC rail) |
+| 2 | Black | `GND` | `GND` (shared with pod BEC) | Common ground |
+| 3 | Yellow | `PWM_CH1` | `CC` (CAM_CTRL pad, Servo 1) | Primary actuator: Pod A drop servo / Pod B winch servo |
+| 4 | White/Blue | `PWM_CH2` | `LED` pad (Servo 2, `timer_output_mode` = SERVOS) | Secondary actuator: NC in Pod A / electromagnet switch in Pod B |
 
-**Current budget (Pod B worst case):** 600 mA (FS90R winch under load) + 220 mA (electromagnet) + 150 mA (GPS + ELRS RX) ≈ **970 mA** on a 2A BEC → >50% headroom.
+**Power:** the SpeedyBee F405 Mini has no S5/S6 pads and a single 5V 2A BEC for the FC, GPS and RX. Pods run from a separate 5V 3A BEC fed from the battery pads, because a stalled servo can pull over 1 A. See [`docs/final-config.md`](../docs/final-config.md) §2.1 for the bench test and the ER4 receiver fallback.
 
 ## Module A Plug (Outgoing Drop Pod)
 

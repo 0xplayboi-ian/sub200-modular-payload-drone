@@ -24,7 +24,8 @@ Both pods plug into a universal **4-pin quick-swap connector** and run on the **
 
 ```
 ├── docs/
-│   └── guide.md                  # Full engineering, wiring, firmware & FAA guide
+│   ├── guide.md                  # Full engineering, wiring, firmware & FAA guide
+│   └── final-config.md           # Locked build config + corrections (read first)
 ├── firmware/
 │   ├── inav/
 │   │   ├── mixer-servo-cli.txt   # AUX2/AUX3 → servo output mapping
