@@ -18,10 +18,20 @@ This sheet records the configuration choices for the first build and the problem
 
 - **What it is:** a male dovetail plate with a payload cradle (for example, a printed half-tube saddle with two velcro or silicone straps, or a snap-in clip). The payload goes on and comes off by hand, **disarmed, battery unplugged**.
 - **Electronics:** none. The 4-pin belly connector stays unplugged and unused.
+- **Payload (ian, Dec 12):** cigarette-pack size and weight, about 88 × 55 × 22 mm and ~20–30 g. This is well under the 100 g design load, so expect noticeably better thrust margin and flight time than §2.4.
+- **Cradle:** open-top PETG tray sized ~90 × 57 × 24 mm inside, with the long side fore-aft, plus two straps.
 - **Weight:** aim for 8–12 g (PETG), well under Pod A's 18 g.
 - **Retention:** two independent holds (dovetail stop + strap, or strap + clip) so one failure can't drop the payload. Add a preflight tug test.
 - **Balance:** the payload's centre must sit under the centre of gravity; trim with battery position as in the guide.
 - **Firmware:** nothing pod-specific. The INAV mixer and RTH files still apply for later pods.
+
+## 1b. Autonomous route (first mission goal)
+
+Goal: fly a set route on its own. Two ways to set it up in INAV, with no extra hardware:
+1. **Draw it on a map:** plan waypoints in INAV Configurator's Mission Control tab (or the mwp planner), upload them, then fly them with the WP mode switch.
+2. **Show it by flying:** the **WP PLANNER** mode lets you fly the route by hand and save each point as you go, then replay it in WP mode.
+
+End the mission with RTH and land. Keep the drone within visual line of sight with your hand on the radio to take over. Flying out of sight needs the §107.31 waiver (step 4).
 
 ## 2. Problems found and fixed
 
