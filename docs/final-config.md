@@ -14,6 +14,34 @@ This sheet records the configuration choices for the first build and the problem
 | Landing gear | 75 mm printed legs (unchanged) | |
 | Pod power | **Add a separate 5 V 3 A BEC for the belly connector** (about $5; can wait until Pod A, since Pod P has no electronics) | A stalled MG90S or FS90R can pull over 1 A. Keeping it off the flight controller's 5 V rail avoids brownouts and servo noise near the gyro and GPS. |
 
+## 0. Hard limit: under 250 g takeoff weight (ian, Dec 12)
+
+The FAA counts **everything that takes off**: drone, battery, pod and payload. Under 250 g, a **recreational** flyer needs no registration and no Remote ID (still take the free TRUST test and follow the recreational rules). Under Part 107 every drone must be registered and broadcast Remote ID whatever it weighs, so this only works flying recreationally. A §107.31 BVLOS waiver is a Part 107 tool, so step 4 is off the table for this build.
+
+**Changes from the repo design to get there:** 4S 650 mAh pack instead of 1100 mAh, short 35 mm legs instead of 75 mm (Pod P is only ~25 mm deep), no extra pod BEC, no Remote ID module, no FPV camera or VTX.
+
+| Item | Estimate (g) |
+| :--- | ---: |
+| 3" frame | 30 |
+| SpeedyBee F405 Mini stack (keeps the INAV target) | 13 |
+| 4 × 1404 motors | 38 |
+| 3" props | 6 |
+| M10 GPS + compass | 8 |
+| ELRS nano receiver | 1 |
+| XT30, capacitor, wiring, screws | 10 |
+| Printed GPS mast, 35 mm legs, dovetail rail | 13 |
+| **Drone, dry** | **119** |
+| 4S 650 mAh LiPo/LiHV | 74 |
+| Pod P cradle + straps | 10 |
+| Payload (cigarette-pack size) | 25 |
+| **Takeoff weight** | **~228** |
+
+That leaves about **20 g** of margin, which is thin. Rules for the build: weigh every part as it arrives, print legs/mast/pod in lightweight PETG at low infill, and **weigh the fully loaded drone on a 0.1 g scale before every new configuration**. If it comes in heavy, the first cut is a lighter 3S 650 mAh pack (~55 g), at the cost of some thrust.
+
+Lighter also helps flying: ~228 g against ~840–1,000 g of thrust at Alamosa altitude is about **3.7–4.4 : 1**. A 650 mAh pack gives shorter flights than 1,100 mAh; measure hover time on the first flights before planning a route length.
+
+Pods A and B (servo, winch, magnet) will not fit under 250 g with a payload. They stay in the repo as a later, separate heavier configuration.
+
 ## 1a. Pod P — passive carry pod (first module)
 
 - **What it is:** a male dovetail plate with a payload cradle (for example, a printed half-tube saddle with two velcro or silicone straps, or a snap-in clip). The payload goes on and comes off by hand, **disarmed, battery unplugged**.
